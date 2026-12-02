@@ -16,3 +16,4 @@ compile_commands.json
 # Caches des outils
 .cache/
 .idea/
+tp6-modules/build/
