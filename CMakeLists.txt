@@ -30,7 +30,11 @@ add_library(uincampus_core
   src/version.cpp
   src/regles.cpp
   src/saisie.cpp
-  src/calculs.cpp)
+  src/calculs.cpp 
+  src/personne.cpp
+  src/enseignant.cpp 
+  src/administratif.cpp
+  src/etudiant.cpp)
   target_precompile_headers(uincampus_core PRIVATE
     <format>
     <print>

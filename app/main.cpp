@@ -1,3 +1,6 @@
+#include "uincampus/administratif.hpp"
+#include "uincampus/enseignant.hpp"
+#include "uincampus/etudiant.hpp"
 #include "uincampus/calculs.hpp"
 #include "uincampus/regles.hpp"
 #include "uincampus/saisie.hpp"
@@ -9,6 +12,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -63,7 +67,26 @@ int main(int argc, char* argv[])
 
     std::println("UIN-Campus {} — Relevé d'un étudiant\n", uin::version());
 
-    const std::string nom = uin::lireTexte("Nom de l'étudiant : ");
+    uin::EtatCivil etatCivil{
+    uin::lireTexte("Nom de l'étudiant : "),
+    uin::lireTexte("Prénom de l'étudiant : ")
+};
+
+     uin::Etudiant etudiant{
+    std::move(etatCivil),
+    uin::lireTexte("Matricule : ")
+     };
+
+    uin::Enseignant enseignant{
+    {"Danjody", "Meriem"},
+    uin::Grade::Professeur,
+    "Informatique"
+     };
+     uin::Administratif administratif{
+    {"Amadou", "Moussa"},
+    "Scolarité",
+    "Secrétaire"
+     };
     const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
 
     std::vector<double> notes;
@@ -81,7 +104,14 @@ int main(int argc, char* argv[])
     const int validees = uin::compterValidees(notes);
 
     std::println("\n{:-<44}", "");
-    afficherLigne("Étudiant", nom);
+    afficherLigne("Étudiant", etudiant.nomComplet());
+    afficherLigne("Matricule", etudiant.matricule());
+    afficherLigne("Enseignant", enseignant.nomComplet());
+    afficherLigne("Grade", uin::libelle(enseignant.grade()));
+    afficherLigne("Spécialité", enseignant.specialite());
+    afficherLigne("Administratif", administratif.nomComplet());
+    afficherLigne("Service", administratif.service());
+    afficherLigne("Fonction", administratif.fonction());
     afficherLigne("Moyenne pondérée", std::format("{:.2f}", moyenneGenerale));
     afficherLigne("Moyenne simple", std::format("{:.2f}", moyenneSimple));
     afficherLigne("Note min / max", std::format("{:.2f} / {:.2f}", mini, maxi));
