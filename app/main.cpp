@@ -1,6 +1,8 @@
+
 #include "uincampus/administratif.hpp"
 #include "uincampus/enseignant.hpp"
 #include "uincampus/etudiant.hpp"
+#include "uincampus/personne.hpp"
 #include "uincampus/calculs.hpp"
 #include "uincampus/regles.hpp"
 #include "uincampus/saisie.hpp"
@@ -31,19 +33,23 @@ void afficherAide()
     if (arguments.size() <= 1) {
         return Suite::Continuer;
     }
+
     for (const std::string_view option : arguments.subspan(1)) {
         if (option == "--version") {
             std::println("uin-campus {}", uin::version());
             return Suite::Terminer;
         }
+
         if (option == "--aide") {
             afficherAide();
             return Suite::Terminer;
         }
+
         std::println(stderr, "Option inconnue : {}", option);
         afficherAide();
         return Suite::Erreur;
     }
+
     return Suite::Continuer;
 }
 
@@ -52,11 +58,33 @@ void afficherLigne(std::string_view libelle, std::string_view valeur)
     std::println("{:<24}{:>20}", libelle, valeur);
 }
 
+void afficherSignataire(
+    std::string_view role,
+    const uin::Personne& personne)
+{
+    afficherLigne(role, personne.nomComplet());
+    afficherLigne("Statut", personne.statut());
+}
+
+void afficherAnnuaire(
+    std::span<const uin::Personne* const> personnes)
+{
+    std::println("\n{:-<44}", "");
+    std::println("ANNUAIRE DU PERSONNEL ET DES ÉTUDIANTS");
+
+    for (const uin::Personne* personne : personnes) {
+        afficherLigne(personne->statut(), personne->nomComplet());
+    }
+
+    std::println("{:-<44}", "");
+}
+
 } // namespace
 
 int main(int argc, char* argv[])
 {
-    switch (traiterOptions(std::span{argv, static_cast<std::size_t>(argc)})) {
+    switch (traiterOptions(
+        std::span{argv, static_cast<std::size_t>(argc)})) {
     case Suite::Terminer:
         return EXIT_SUCCESS;
     case Suite::Erreur:
@@ -68,42 +96,62 @@ int main(int argc, char* argv[])
     std::println("UIN-Campus {} — Relevé d'un étudiant\n", uin::version());
 
     uin::EtatCivil etatCivil{
-    uin::lireTexte("Nom de l'étudiant : "),
-    uin::lireTexte("Prénom de l'étudiant : ")
-};
+        uin::lireTexte("Nom de l'étudiant : "),
+        uin::lireTexte("Prénom de l'étudiant : ")
+    };
 
-     uin::Etudiant etudiant{
-    std::move(etatCivil),
-    uin::lireTexte("Matricule : ")
-     };
+    uin::Etudiant etudiant{
+        std::move(etatCivil),
+        uin::lireTexte("Matricule : ")
+    };
 
     uin::Enseignant enseignant{
-    {"Danjody", "Meriem"},
-    uin::Grade::Professeur,
-    "Informatique"
-     };
-     uin::Administratif administratif{
-    {"Amadou", "Moussa"},
-    "Scolarité",
-    "Secrétaire"
-     };
+        {"Danjody", "Meriem"},
+        uin::Grade::Professeur,
+        "Informatique"
+    };
+
+    uin::Administratif administratif{
+        {"Amadou", "Moussa"},
+        "Scolarité",
+        "Secrétaire"
+    };
+
+    const std::vector<const uin::Personne*> annuaire{
+        &etudiant,
+        &enseignant,
+        &administratif
+    };
+
+    afficherAnnuaire(annuaire);
+
     const int nbUE = uin::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
 
     std::vector<double> notes;
     std::vector<double> coefficients;
+
     notes.reserve(static_cast<std::size_t>(nbUE));
     coefficients.reserve(static_cast<std::size_t>(nbUE));
+
     for (int i{1}; i <= nbUE; ++i) {
-        notes.push_back(uin::lireNote(std::format("   Note de l'UE {} : ", i)));
+        notes.push_back(
+            uin::lireNote(std::format("   Note de l'UE {} : ", i)));
+
         coefficients.push_back(static_cast<double>(
-            uin::lireEntier(std::format("   Coefficient de l'UE {} : ", i), 1, 10)));
+            uin::lireEntier(
+                std::format("   Coefficient de l'UE {} : ", i), 1, 10)));
     }
 
-    const double moyenneGenerale = uin::arrondir(uin::moyenne(notes, coefficients));
-    const auto [mini, maxi, moyenneSimple, ecartType] = uin::calculerStatistiques(notes);
+    const double moyenneGenerale =
+        uin::arrondir(uin::moyenne(notes, coefficients));
+
+    const auto [mini, maxi, moyenneSimple, ecartType] =
+        uin::calculerStatistiques(notes);
+
     const int validees = uin::compterValidees(notes);
 
     std::println("\n{:-<44}", "");
+
     afficherLigne("Étudiant", etudiant.nomComplet());
     afficherLigne("Matricule", etudiant.matricule());
     afficherLigne("Enseignant", enseignant.nomComplet());
@@ -112,12 +160,20 @@ int main(int argc, char* argv[])
     afficherLigne("Administratif", administratif.nomComplet());
     afficherLigne("Service", administratif.service());
     afficherLigne("Fonction", administratif.fonction());
-    afficherLigne("Moyenne pondérée", std::format("{:.2f}", moyenneGenerale));
-    afficherLigne("Moyenne simple", std::format("{:.2f}", moyenneSimple));
-    afficherLigne("Note min / max", std::format("{:.2f} / {:.2f}", mini, maxi));
-    afficherLigne("Écart-type", std::format("{:.2f}", ecartType));
-    afficherLigne("UE validées", std::format("{} / {}", validees, nbUE));
-    afficherLigne("Mention", uin::libelle(uin::mentionPour(moyenneGenerale)));
+
+    afficherLigne("Moyenne pondérée",
+        std::format("{:.2f}", moyenneGenerale));
+    afficherLigne("Moyenne simple",
+        std::format("{:.2f}", moyenneSimple));
+    afficherLigne("Note min / max",
+        std::format("{:.2f} / {:.2f}", mini, maxi));
+    afficherLigne("Écart-type",
+        std::format("{:.2f}", ecartType));
+    afficherLigne("UE validées",
+        std::format("{} / {}", validees, nbUE));
+    afficherLigne("Mention",
+        uin::libelle(uin::mentionPour(moyenneGenerale)));
+
     std::println("{:-<44}", "");
 
     return EXIT_SUCCESS;
