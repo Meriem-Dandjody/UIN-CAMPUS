@@ -24,7 +24,10 @@ public:
 
     [[nodiscard]] Grade grade() const { return grade_; }
     [[nodiscard]] const std::string& specialite() const { return specialite_; }
-    [[nodiscard]] std::string nomComplet() const;
+    [[nodiscard]] std::string nomComplet() const override;
+    [[nodiscard]] std::string_view statut() const override {
+    return "Enseignant";
+}
 
     void attribuerUE(std::string codeUE);
     [[nodiscard]] bool assure(std::string_view codeUE) const;

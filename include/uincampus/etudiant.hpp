@@ -14,6 +14,10 @@ public:
         return matricule_;
     }
 
+    [[nodiscard]] std::string_view statut() const override {
+        return "Étudiant";
+    }
+
 private:
     std::string matricule_;
 };

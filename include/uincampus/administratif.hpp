@@ -21,6 +21,10 @@ public:
         return fonction_;
     }
 
+    [[nodiscard]] std::string_view statut() const override {
+    return "Personnel administratif";
+    }
+
 private:
     std::string service_;
     std::string fonction_;

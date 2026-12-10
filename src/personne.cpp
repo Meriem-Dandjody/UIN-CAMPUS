@@ -1,5 +1,6 @@
 #include "uincampus/personne.hpp"
 
+#include <type_traits>
 #include <stdexcept>
 #include <utility>
 
@@ -36,5 +37,9 @@ void Personne::verifierNonVide(std::string_view valeur,
         };
     }
 }
-                        
+
+static_assert(std::is_abstract_v<uin::Personne>);
+static_assert(std::has_virtual_destructor_v<uin::Personne>);
+static_assert(!std::is_copy_constructible_v<uin::Personne>);
+
 } // namespace uin
