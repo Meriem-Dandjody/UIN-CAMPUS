@@ -34,7 +34,9 @@ add_library(uincampus_core
   src/personne.cpp
   src/enseignant.cpp 
   src/administratif.cpp
-  src/etudiant.cpp)
+  src/etudiant.cpp
+  src/note.cpp
+  src/evaluation.cpp)
   target_precompile_headers(uincampus_core PRIVATE
     <format>
     <print>
